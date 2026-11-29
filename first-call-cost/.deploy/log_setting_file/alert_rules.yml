@@ -1,0 +1,10 @@
+# 발췌: alert_rules.yml 중 힙 경고 규칙만(전체 14개 규칙 중 1개).
+      - alert: JvmHeapHigh
+        expr: jvm_memory_used_bytes{area="heap",id="G1 Old Gen"} / jvm_memory_max_bytes{area="heap",id="G1 Old Gen"} > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "JVM old gen > 85% for 5m"
+          description: "instance={{ $labels.instance }} oldGen={{ $value | printf \"%.2f\" }}"
