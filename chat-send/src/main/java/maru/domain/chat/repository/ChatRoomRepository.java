@@ -15,7 +15,6 @@ import java.util.Optional;
 
 public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
 
-    // 공지 작성 등 동시성 제어가 필요한 지점에서 사용 (그룹/1:1 공통)
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
             SELECT r FROM ChatRoom r
@@ -23,14 +22,13 @@ public interface ChatRoomRepository extends JpaRepository<ChatRoom, Long> {
             """)
     Optional<ChatRoom> findByIdForUpdate(@Param("roomId") Long roomId);
 
-    /** 이 메시지가 아직 방의 마지막이면 지금 미리보기와 그 타입(코드를 되읽는 데 쓴다). 커밋 뒤 방 목록 갱신을 보내기 직전에 값만 다시 읽는다(API 7.3). */
+    /** 커밋 뒤 방 목록을 갱신할 때, 이 메시지가 여전히 마지막인 경우에만 미리보기를 읽는다. */
     @Query("""
             SELECT r.currentMessagePreview AS preview, r.currentMessageType AS type
             FROM ChatRoom r WHERE r.id = :roomId AND r.currentMessageId = :messageId
             """)
     Optional<CurrentPreviewProjection> findCurrentPreview(@Param("roomId") Long roomId, @Param("messageId") Long messageId);
 
-    // 특정 유저가 속한 채팅방 목록 조회 (1:1 + 그룹 통합)
     @Query("""
             SELECT
                 r.id as roomId,

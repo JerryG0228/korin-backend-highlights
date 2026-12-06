@@ -1,9 +1,9 @@
-// 발췌: MeetupQueryRepository.java 중 저장 목록 판정 SQL 과 이를 쓰는 메서드만 옮겼다(PR #495). 나머지는 생략.
+// 발췌 범위: 저장한 모임의 조회 권한을 판정하는 SQL과 호출 메서드
 
 
     /**
-     * 그 일정의 상세(4.1)가 회원(:memberId)에게 열린다. MeetupService.visibleScheduleRoom 과 같은 규칙이다. 방이 지워졌거나 1:1·학교 공지 방이면 닫혀 있다.
-     * 비공개·어드민 숨김·시작함·취소면 방 활성 멤버, Kople 확정 예약자, 시작한 뒤 방을 나간 참석자(API 35.3)에게만 열린다.
+     * 그 일정의 상세가 회원(:memberId)에게 열린다. MeetupService.visibleScheduleRoom 과 같은 규칙이다. 방이 지워졌거나 1:1·학교 공지 방이면 닫혀 있다.
+     * 비공개·어드민 숨김·시작함·취소면 방 활성 멤버, Kople 확정 예약자, 시작한 뒤 방을 나간 참석자에게만 열린다.
      * 마지막 것은 attendedBeforeLeaving 이 쓰는 ATTENDED_FROM_HISTORY(+ ATTENDED_SCHEDULE)를 SQL 로 옮긴 것이다. 그쪽을 바꾸면 여기도 바꾼다.
      */
     private static String scheduleOpens(String id) {
@@ -34,7 +34,7 @@
     /**
      * 그 번개의 상세가 회원에게 열린다. MeetupService.flashDetail 과 같은 규칙이다. 옛 Gathering 방(expires_at 없음)·학교 공지 방·
      * 지워진 방은 닫혀 있고, 어드민이 숨겼으면 방 활성 멤버에게만, 끝났으면(getFlashEndsAt 과 같은 COALESCE) 방 활성 멤버와
-     * 참석했던 사람(API 35.1, :attendedFlashIds = findAttendedFlashIds)에게만 열린다.
+     * 참석했던 사람(:attendedFlashIds = findAttendedFlashIds)에게만 열린다.
      */
     private static String flashOpens(String id) {
         return """

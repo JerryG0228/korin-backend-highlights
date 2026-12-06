@@ -1,4 +1,4 @@
-// 발췌: GroupChatService.java 중 방을 만드는 트랜잭션 블록과 업로드 정리 메서드만. 원 레포 67e33e09 기준 198~254, 288~297줄. 나머지는 생략. 빌드용이 아니라 읽는 자료다.
+// 원본 67e33e09 · 198~254, 288~297줄 발췌
 
         // S3 업로드는 트랜잭션 밖에서 먼저 한다. 안에서 하면 번개의 회원 행 락이 느린 업로드 내내 잡혀
         // 같은 회원의 다른 쓰기(채팅 전송의 FK 공유 락 등)가 기다린다. 방 id 가 아직 없어 개설자 id 경로에 올린다
@@ -11,7 +11,7 @@
         try {
             savedRoom = newWriteTransaction().execute(status -> {
                 if (flashMeetup) {
-                    // 반드시 이 트랜잭션의 첫 문장이어야 한다(메서드 주석 참고).
+                    // 번개 개설 한도는 이 트랜잭션의 첫 문장에서 검사해야 한다.
                     checkFlashMeetupWeeklyQuota(host, now);
                 }
                 if (firstInTransaction != null) {

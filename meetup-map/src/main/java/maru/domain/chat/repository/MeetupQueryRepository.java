@@ -1,4 +1,4 @@
-// 발췌: MeetupQueryRepository.java 중 일정 목록·지도 조회 findSchedules 만. 원 레포 67e33e09 기준 77~101줄. 나머지는 생략. 빌드용이 아니라 읽는 자료다.
+// 원본 67e33e09 · 77~101줄 발췌
 
     public List<Object[]> findSchedules(Filter filter, boolean full, After after, int limit) {
         String fullCondition = full

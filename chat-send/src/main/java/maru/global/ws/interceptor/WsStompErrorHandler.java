@@ -31,22 +31,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 구독 거절이 WebSocket 연결 전체를 끊지 않게 한다.
- *
- * <p>STOMP 는 연결 하나에 여러 구독을 얹는다. 그런데 기본 동작은 ERROR 프레임을 보낸 뒤 연결을 닫는
- * 것이라, 구독 하나가 거절되면 같은 연결의 정상 구독까지 전부 죽고 이후 전송이 조용히 실패한다.
- * (부하 테스트에서 권한 없는 방을 구독한 세션 10개가 10개 모두 끊겼다)
- *
- * <p>그래서 SUBSCRIBE 실패에는 ERROR 를 보내지 않는다. ERROR 가 아니면
- * {@code StompSubProtocolHandler} 가 세션을 닫지 않는다. 무엇을 보내는지는 목적지에 따라 다르다(API 25).
- * <ul>
- *   <li>방 토픽({@code /topic/chat/room/{id}}): 그 구독으로는 아무것도 보내지 않는다. 3.0.0 앱이 그룹방 토픽의
- *       {@code id} 없는 프레임을 메시지 캐시에 넣고 화면이 죽기 때문이다. 멤버가 아니라서 거절된 그룹방이면
- *       그 세션이 이미 구독한 {@code /user/queue/group-kick}·{@code group-delete} 로 대신 알린다.</li>
- *   <li>그 밖의 목적지: 거절된 구독의 {@code id} 로 {@link ApiResult} 본문의 MESSAGE 프레임을 보낸다.</li>
- * </ul>
- *
- * <p>CONNECT 실패는 기존대로 ERROR + 연결 종료다 — 인증이 안 된 세션을 살려 둘 이유가 없다.
+ * SUBSCRIBE 거절 시 ERROR를 보내면 같은 연결의 정상 구독까지 끊긴다.
+ * 방 토픽에 오류를 메시지로 보내면 3.0.0 앱이 이를 채팅으로 읽다 실패하므로,
+ * 그룹방 멤버십 변경은 해당 세션의 group-kick 또는 group-delete 구독으로 알린다.
+ * 그 밖의 목적지에는 거절된 구독 ID로 MESSAGE를 보낸다. 인증에 실패한 CONNECT는 연결을 닫는다.
  */
 @Slf4j
 @Component
@@ -96,7 +84,7 @@ public class WsStompErrorHandler extends StompSubProtocolErrorHandler {
     }
 
     /**
-     * 멤버가 아니라서 거절된 방 토픽 구독을, 그 세션의 group-kick·group-delete 구독으로 알린다(API 25.1).
+     * 멤버가 아니라서 거절된 방 토픽 구독을, 그 세션의 group-kick·group-delete 구독으로 알린다.
      * 브로커로 보내지 않고 이 답으로 세션에 바로 쓴다. 큐 구독의 브로커 등록은 실행기에서 따로 돌아,
      * 재연결 직후처럼 두 SUBSCRIBE 가 붙어 오면 브로커로 보낸 프레임이 아직 없는 구독을 지나칠 수 있다.
      */

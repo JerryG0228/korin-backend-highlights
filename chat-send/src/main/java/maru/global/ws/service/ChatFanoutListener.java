@@ -66,10 +66,8 @@ public class ChatFanoutListener {
     /**
      * 방에 브로드캐스트한다. 커밋 직후 같은 스레드에서 바로 한다.
      * <p>
-     * 알림 발송과 한 작업으로 묶으면 안 된다. 발송은 전용 스레드풀에서 도는데, 큰 방 전송이
-     * 풀을 채우고 있으면 뒤에 들어온 작업이 큐에서 기다린다. 브로드캐스트가 그 작업 안에 있으면
-     * 무관한 방의 메시지가 화면에 늦게 뜬다 — dev 측정에서 카나리아 왕복 p95 가 1.8초까지
-     * 늘어났다. 브로드캐스트 자체는 인메모리 브로커로 보내는 것이라 사실상 공짜다.
+     * 수신자별 알림과 같은 풀에 넣으면 큰 방의 알림이 다른 방의 브로드캐스트까지 지연시킨다.
+     * 개발 서버에서 이때 한산한 방의 왕복 p95가 1.8초까지 늘었다.
      */
     @Order(0)
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -114,7 +112,7 @@ public class ChatFanoutListener {
     }
 
     /**
-     * 커밋과 이 브로드캐스트 사이에 모두에게서 삭제됐으면 원문 대신 가린 모양을 보낸다. 답장이 인용한 원문이 그사이 지워졌으면 인용을 가린다(API 7.3).
+     * 커밋과 이 브로드캐스트 사이에 모두에게서 삭제됐으면 원문 대신 가린 모양을 보낸다. 답장이 인용한 원문이 그사이 지워졌으면 인용을 가린다.
      * 커밋 직후 같은 스레드라 메시지를 저장한 영속성 컨텍스트가 아직 남아 있다. 그래서 엔티티가 아니라 revokedAt 값만 다시 읽는다.
      */
     private ChatMessageRes currentShape(ChatMessageRes response) {
@@ -130,7 +128,7 @@ public class ChatFanoutListener {
     }
 
     /**
-     * 커밋 뒤 번역·발송 전에 메시지가 지워졌거나 다시 고쳐졌으면 아무것도 하지 않는다(API 7.12).
+     * 커밋 뒤 번역·발송 전에 메시지가 지워졌거나 다시 고쳐졌으면 아무것도 하지 않는다.
      * 지운 원문을 번역 API 로 보내지 않으려는 것이다. 그 사이의 안 나간 푸시는 수정·삭제 트랜잭션이 이미 닫았다.
      */
     private boolean changedSinceSaved(ChatFanoutEvent event) {

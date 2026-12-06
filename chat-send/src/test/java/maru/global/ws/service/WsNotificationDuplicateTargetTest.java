@@ -1,4 +1,4 @@
-// 발췌: WsNotificationDuplicateTargetTest.java 중 수신자 3명 발송 테스트만. 원 레포 67e33e09 기준 30~78줄. 나머지는 생략. 빌드용이 아니라 읽는 자료다.
+// 원본 67e33e09 · 30~78줄 발췌
 
 /**
  * 메시지 하나에 수신자가 여럿이면 같은 (targetId, subTargetId) 로 알림 행이 여러 개 생긴다.
@@ -24,7 +24,6 @@ class WsNotificationDuplicateTargetTest {
     @BeforeEach
     void setUp() {
         notifications = new ArrayList<>();
-        // 수신자 3명이 같은 메시지에 대한 알림을 하나씩 갖는다 — 운영에서는 17명이었다
         for (int i = 0; i < 3; i++) {
             Member receiver = memberRepository.save(Member.builder()
                     .provider(AuthProvider.EMAIL)

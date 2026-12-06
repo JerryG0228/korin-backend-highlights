@@ -1,7 +1,7 @@
-// 발췌: RoomTopicSubscribeRejectionWireTest.java 중 실제 포트 STOMP 연결로 강퇴 멤버 구독 거절을 보는 테스트 하나만(connect, repliesToRoomSubscribe 도우미 생략). 원 레포 67e33e09 기준 59~117줄. 나머지는 생략. 빌드용이 아니라 읽는 자료다.
+// 원본 67e33e09 · 59~117줄 발췌
 
 /**
- * 방 토픽 구독이 거절될 때 앱이 실제로 받는 프레임(API 25).
+ * 방 토픽 구독이 거절될 때 앱이 실제로 받는 프레임.
  * <p>
  * 거절의 답은 {@code WsStompErrorHandler} 가 세션에 바로 쓴다. 인터셉터만 부르는 테스트로는 볼 수 없어서
  * 실제 포트에 STOMP 클라이언트를 붙인다. 클라이언트는 3.0.0 앱처럼 연결 직후 group-kick·group-delete 를 구독한다.
