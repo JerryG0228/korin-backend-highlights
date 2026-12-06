@@ -9,8 +9,8 @@
 ## 원인과 바꾼 것
 
 **데드락 (중심).** `chat_message` INSERT가 외래키 때문에 부모인 방 행에 공유 락을 걸고, 곧이어 `updateCurrentMessage`가 같은 행에 쓰기 락을 요구합니다. 두 사람이 같은 방에 거의 동시에 보내면 서로의 공유 락 때문에 승격하지 못합니다. 방 인원과 상관없이 동시 전송이 조건입니다. 운영 DB의 `SHOW ENGINE INNODB STATUS`에서도 같은 공유 락 → 쓰기 락 승격 패턴을 봤습니다.
-- `ChatService.java` 12~17줄: `send`가 방을 처음부터 `findByIdForUpdate`로 읽습니다(`ChatRoomRepository.java` 19~24줄, `PESSIMISTIC_WRITE`). 쓰기 락을 먼저 잡으니 승격이 없어집니다. 사용자 전송, 공지 봇, 시스템 메시지가 모두 `send`를 지나므로 락을 이 메서드 안에 뒀습니다.
-- 락만 넣으면 수신자 수에 비례하는 알림 발송 동안 방 전체가 막힙니다. 그래서 `ChatFanoutListener.java`의 브로드캐스트(75줄)와 수신자별 발송(93~94줄)을 커밋 뒤로 옮기고, 발송은 `@Async` 전용 스레드풀에서 돌게 했습니다.
+- `ChatService.java` 12\~17줄: `send`가 방을 처음부터 `findByIdForUpdate`로 읽습니다(`ChatRoomRepository.java` 19\~24줄, `PESSIMISTIC_WRITE`). 쓰기 락을 먼저 잡으니 승격이 없어집니다. 사용자 전송, 공지 봇, 시스템 메시지가 모두 `send`를 지나므로 락을 이 메서드 안에 뒀습니다.
+- 락만 넣으면 수신자 수에 비례하는 알림 발송 동안 방 전체가 막힙니다. 그래서 `ChatFanoutListener.java`의 브로드캐스트(75줄)와 수신자별 발송(93\~94줄)을 커밋 뒤로 옮기고, 발송은 `@Async` 전용 스레드풀에서 돌게 했습니다.
 
 **구독 거절 하나에 연결 전체 종료.** 권한 없는 방 구독이 거절되면 Spring 기본 동작이 ERROR 프레임을 보내고 연결을 닫습니다. STOMP는 연결 하나에 구독을 여러 개 얹으므로 정상 구독까지 끊겼습니다.
 - `WsStompErrorHandler.handleClientMessageProcessingError`(74줄)는 SUBSCRIBE 실패에 ERROR를 보내지 않습니다. 방 토픽이 아닌 목적지는 MESSAGE 프레임으로 거절을 알리고(90줄), 멤버가 아니라 거절된 그룹방이면 그 세션의 group-kick 구독으로 알립니다(95줄). CONNECT 실패는 전처럼 연결을 끊습니다.

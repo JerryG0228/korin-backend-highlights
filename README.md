@@ -2,11 +2,7 @@
 
 KORIN은 한국에 온 유학생과 교환학생이 모임을 열고 찾는 앱입니다. 이 저장소에는 제가 Spring Boot 백엔드에서 맡은 작업 네 가지와 각 변경을 확인한 테스트를 모았습니다.
 
-**기술 스택** · Java 17, Spring Boot 3, JPA(Hibernate 6.6), MySQL, WebSocket/STOMP
-
 ## 개발 사례
-
-1~3번은 포트폴리오 PDF와 같은 순서입니다. 각 사례의 상세 문서에는 구현 과정, 검증 방법과 한계를 정리했습니다.
 
 ### 1. 모임 개설 시 시간과 장소를 한 번에 등록하기
 
@@ -32,6 +28,3 @@ KORIN은 한국에 온 유학생과 교환학생이 모임을 열고 찾는 앱�
 
 [장애 원인과 쿼리 변경 과정](./first-call-cost/README.md) · [첫 호출의 메모리 할당량을 재는 테스트](https://github.com/JerryG0228/korin-backend-highlights/blob/c76b45f/first-call-cost/src/test/java/maru/domain/chat/MeetupBookmarkQueryCostTest.java#L43-L62)
 
-## 코드 발췌 범위
-
-원본 저장소는 비공개입니다. 여기에는 제가 작성한 메서드와 테스트만 원래 패키지 경로에 발췌해 두어 독립적으로 빌드할 수 없습니다. 각 파일 첫 줄에서 원본 커밋과 줄 범위를 확인할 수 있습니다. 서버 주소와 토큰은 제외했습니다.
